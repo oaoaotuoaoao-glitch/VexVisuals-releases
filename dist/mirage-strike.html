@@ -2946,18 +2946,31 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
       const horizon = Math.round(H / 2 + p.pitch * (H / 400) + p.viewBobY);
       const eyeH = p.eyeH;                 // высота глаз в единицах карты
 
-      /* --- Небо --- */
-      const skyW = Renderer.skyCanvas.width;
-      let sx = ((p.dir / (Math.PI * 2)) * skyW) % skyW;
+      /* --- Небо ---
+         Панорама 360° с постоянным масштабом: она прокручивается вместе
+         с поворотом и наклоном, но никогда не растягивается по вертикали. */
+      const sky = Renderer.skyCanvas;
+      const skyW = sky.width, skyIH = sky.height;
+      const fovRad = p.fov * Math.PI / 180;
+      // видимый кусок панорамы = доля от полного оборота
+      const srcW = skyW * (fovRad / (Math.PI * 2));
+      let sx = (((p.dir - fovRad / 2) / (Math.PI * 2)) * skyW) % skyW;
       if (sx < 0) sx += skyW;
-      const skyDrawW = W * 1.6;
-      const skyH = Math.max(horizon, 1);
-      ctx.drawImage(Renderer.skyCanvas, sx, 0, Math.min(skyW - sx, skyW * 0.35), Renderer.skyCanvas.height,
-        0, horizon - skyH, skyDrawW, skyH);
-      if (sx + skyW * 0.35 > skyW) {
-        const used = skyW - sx;
-        ctx.drawImage(Renderer.skyCanvas, 0, 0, skyW * 0.35 - used, Renderer.skyCanvas.height,
-          skyDrawW * (used / (skyW * 0.35)), horizon - skyH, skyDrawW * (1 - used / (skyW * 0.35)), skyH);
+
+      const skyDrawH = H * 1.35;              // фиксированная высота на экране
+      const skyTop = horizon - skyDrawH;      // низ панорамы всегда на линии горизонта
+
+      if (skyTop > 0) {                       // выше панорамы — ровное небо
+        ctx.fillStyle = '#2a72b8';
+        ctx.fillRect(0, 0, W, Math.ceil(skyTop));
+      }
+      const firstW = Math.min(srcW, skyW - sx);
+      const firstPx = W * (firstW / srcW);
+      ctx.drawImage(sky, sx, 0, firstW, skyIH, 0, skyTop, Math.ceil(firstPx), skyDrawH);
+      if (firstW < srcW) {                    // хвост панорамы после «шва»
+        const restW = srcW - firstW;
+        ctx.drawImage(sky, 0, 0, restW, skyIH,
+          Math.floor(firstPx), skyTop, Math.ceil(W - firstPx), skyDrawH);
       }
 
       /* --- Пол --- */
@@ -3456,7 +3469,9 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
       const s = Store.settings();
       const sens = 0.0022 * s.sensitivity * (Game.player.ads ? 0.6 : 1);
       Game.player.dir += e.movementX * sens;
-      const dy = e.movementY * sens * 260 * (s.invertY ? -1 : 1);
+      // движение мыши вверх (movementY < 0) должно поднимать взгляд,
+      // а взгляд вверх — это рост pitch (горизонт опускается по экрану)
+      const dy = -e.movementY * sens * 260 * (s.invertY ? -1 : 1);
       Game.player.pitch = U.clamp(Game.player.pitch + dy, -170, 170);
     });
 

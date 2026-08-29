@@ -173,7 +173,9 @@
       const s = Store.settings();
       const sens = 0.0022 * s.sensitivity * (Game.player.ads ? 0.6 : 1);
       Game.player.dir += e.movementX * sens;
-      const dy = e.movementY * sens * 260 * (s.invertY ? -1 : 1);
+      // движение мыши вверх (movementY < 0) должно поднимать взгляд,
+      // а взгляд вверх — это рост pitch (горизонт опускается по экрану)
+      const dy = -e.movementY * sens * 260 * (s.invertY ? -1 : 1);
       Game.player.pitch = U.clamp(Game.player.pitch + dy, -170, 170);
     });
 
