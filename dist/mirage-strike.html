@@ -3679,19 +3679,23 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
     Game.updateHUD();
   };
 
-  // Перевод углового смещения в экранные пиксели рендера
-  function degToPx(deg) {
-    const W = Renderer.W;
+  // Перевод углового смещения в экранные пиксели рендера.
+  // По горизонтали масштаб задаётся полем зрения, по вертикали — высотой кадра.
+  function degToPxX(deg) {
     const halfFov = Game.player.fov / 2;
-    return (W / 2) * (Math.tan(deg * Math.PI / 180) / Math.tan(halfFov * Math.PI / 180));
+    return (Renderer.W / 2) * (Math.tan(deg * Math.PI / 180) / Math.tan(halfFov * Math.PI / 180));
+  }
+  function degToPxY(deg) {
+    return Renderer.H * Math.tan(deg * Math.PI / 180);
   }
 
   Game.hitscan = function (degX, degY, def) {
     const W = Renderer.W, H = Renderer.H;
     const p = Game.player;
-    const horizon = Math.round(H / 2 + p.pitch * (H / 400) + p.viewBobY);
-    const aimX = W / 2 + degToPx(degX);
-    const aimYpx = horizon - degToPx(degY);
+    // Прицел закреплён в центре экрана, пули уходят от него по паттерну отдачи
+    // (отрицательный degY = выше по экрану).
+    const aimX = W / 2 + degToPxX(degX);
+    const aimYpx = H / 2 + degToPxY(degY);
 
     let best = null, bestD = Infinity;
     for (const e of Game.enemies) {
@@ -4077,8 +4081,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
         if (p.crouching) spread *= 0.6;
         spread += Math.min(p.shotIndex, 12) * 1.6;
       }
-      const horizonPx = H / 2 + p.pitch * (H / 400) + p.viewBobY * (H / Renderer.H);
-      Renderer.drawCrosshair(g, W, H, W / 2, horizonPx, spread,
+      Renderer.drawCrosshair(g, W, H, W / 2, H / 2, spread,
         s.crosshairColor, s.crosshairSize, Game.hitMarker > 0 ? (Game.hitMarkerHead ? 1 : 0.3) : 0);
     }
 
@@ -4088,7 +4091,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
       g.globalAlpha = p.adsAmount * 0.85;
       g.strokeStyle = 'rgba(0,0,0,0.85)';
       g.lineWidth = 2;
-      const hy = H / 2 + p.pitch * (H / 400);
+      const hy = H / 2;
       g.beginPath(); g.moveTo(W / 2 - 60, hy); g.lineTo(W / 2 - 8, hy);
       g.moveTo(W / 2 + 8, hy); g.lineTo(W / 2 + 60, hy);
       g.moveTo(W / 2, hy - 60); g.lineTo(W / 2, hy - 8);
@@ -4228,7 +4231,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
       const shx = (Math.random() - 0.5) * shake * 0.5;
       const shy = (Math.random() - 0.5) * shake * 0.5;
       const savedPitch = p.pitch, savedDir = p.dir;
-      p.pitch -= p.recoilPitch * 2.6 - shy;
+      p.pitch += p.recoilPitch * 2.6 + shy;
       p.dir += p.recoilYaw * 0.01 + shx * 0.0006;
       Renderer.render(Game);
       p.pitch = savedPitch; p.dir = savedDir;
