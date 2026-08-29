@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>VEX: Mirage Strike — HTML FPS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="loader"><div class="loader-inner"><div class="loader-logo">VEX</div><div class="loader-bar"><i></i></div><p>Загрузка de_mirage…</p></div></div>
+
+<!-- ================= ВЕРХНЯЯ ПАНЕЛЬ ================= -->
+<header class="topbar" id="topbar">
+  <div class="brand"><span class="brand-vex">VEX</span><span class="brand-sub">MIRAGE&nbsp;STRIKE</span></div>
+  <nav class="topnav">
+    <button class="nav-btn" data-goto="menu">Меню</button>
+    <button class="nav-btn" data-goto="inventory">Инвентарь</button>
+    <button class="nav-btn" data-goto="cases">Кейсы</button>
+    <button class="nav-btn" data-goto="stats">Статистика</button>
+    <button class="nav-btn" data-goto="settings">Настройки</button>
+  </nav>
+  <div class="credits"><span class="credits-label">Кредиты</span><span class="credits-value">$0</span></div>
+</header>
+
+<!-- ================= ГЛАВНОЕ МЕНЮ ================= -->
+<section id="menuScreen" class="screen active">
+  <div class="menu-bg"></div>
+  <div class="menu-wrap">
+    <div class="menu-left">
+      <h1 class="menu-title">MIRAGE<span>STRIKE</span></h1>
+      <p class="menu-tag">Шутер от первого лица на чистом HTML5. Карта de_mirage, AK-47, нож и Desert Eagle,
+        живой инвентарь и кейсы со скинами.</p>
+
+      <div class="menu-actions">
+        <button class="btn btn-play" id="btnPlay">
+          <span class="play-main">ИГРАТЬ</span>
+          <span class="play-sub">Волны ботов · de_mirage</span>
+        </button>
+        <div class="menu-grid-btns">
+          <button class="btn" data-goto="inventory">🎒 Инвентарь</button>
+          <button class="btn" data-goto="cases">📦 Кейсы</button>
+          <button class="btn" data-goto="stats">📊 Статистика</button>
+          <button class="btn" data-goto="settings">⚙ Настройки</button>
+        </div>
+      </div>
+
+      <div class="menu-profile">
+        <div class="avatar">🎯</div>
+        <div>
+          <div class="profile-name" id="menuPlayerName">Игрок</div>
+          <div class="profile-stats">
+            Убийств: <b id="menuStatKills">0</b> ·
+            Лучшая волна: <b id="menuStatWave">0</b> ·
+            Предметов: <b id="menuStatItems">0</b>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="menu-right">
+      <h2 class="panel-title">Снаряжение</h2>
+      <div class="loadout">
+        <div class="loadout-card">
+          <div class="loadout-slot">Слот 1 · Винтовка</div>
+          <canvas id="preview_ak47" class="loadout-canvas"></canvas>
+          <div class="loadout-name" id="previewName_ak47">AK-47</div>
+        </div>
+        <div class="loadout-card">
+          <div class="loadout-slot">Слот 2 · Нож</div>
+          <canvas id="preview_knife" class="loadout-canvas"></canvas>
+          <div class="loadout-name" id="previewName_knife">Нож</div>
+        </div>
+        <div class="loadout-card">
+          <div class="loadout-slot">Слот 3 · Пистолет</div>
+          <canvas id="preview_deagle" class="loadout-canvas"></canvas>
+          <div class="loadout-name" id="previewName_deagle">Desert Eagle</div>
+        </div>
+      </div>
+      <div class="controls-hint">
+        <h3>Управление</h3>
+        <div class="keys">
+          <span><b>W A S D</b> движение</span>
+          <span><b>Мышь</b> обзор</span>
+          <span><b>ЛКМ</b> огонь</span>
+          <span><b>ПКМ</b> прицел / сильный удар</span>
+          <span><b>R</b> перезарядка</span>
+          <span><b>1 2 3</b> оружие</span>
+          <span><b>Shift</b> тихий шаг</span>
+          <span><b>Ctrl</b> присесть</span>
+          <span><b>Tab</b> табло</span>
+          <span><b>M</b> карта</span>
+          <span><b>Esc</b> пауза</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ИНВЕНТАРЬ ================= -->
+<section id="inventoryScreen" class="screen">
+  <div class="page">
+    <div class="page-head">
+      <h2>Инвентарь</h2>
+      <div class="page-meta">
+        Предметов: <b id="invCount">0</b> · Общая стоимость: <b id="invTotal">$0</b>
+      </div>
+    </div>
+
+    <div class="inv-toolbar">
+      <div class="chips" id="invFilters">
+        <button class="chip active" data-filter="all">Все</button>
+        <button class="chip" data-filter="ak47">AK-47</button>
+        <button class="chip" data-filter="knife">Ножи</button>
+        <button class="chip" data-filter="deagle">Deagle</button>
+      </div>
+      <div class="chips" id="invSorts">
+        <button class="chip active" data-sort="rarity">По редкости</button>
+        <button class="chip" data-sort="price">По цене</button>
+        <button class="chip" data-sort="new">Новые</button>
+      </div>
+    </div>
+
+    <div class="inv-layout">
+      <div class="inv-grid" id="invGrid"></div>
+      <aside class="inv-detail" id="invDetail"><div class="detail-empty">Выберите предмет</div></aside>
+    </div>
+  </div>
+</section>
+
+<!-- ================= КЕЙСЫ ================= -->
+<section id="casesScreen" class="screen">
+  <div class="page">
+    <div class="page-head">
+      <h2>Кейсы</h2>
+      <div class="page-meta">Кредиты зарабатываются в матче: за убийство и за зачистку волны.</div>
+    </div>
+    <div class="cases-list" id="casesList"></div>
+  </div>
+</section>
+
+<!-- ================= НАСТРОЙКИ ================= -->
+<section id="settingsScreen" class="screen">
+  <div class="page">
+    <div class="page-head">
+      <h2>Настройки</h2>
+      <button class="btn btn-accent" id="btnBackToMatch" style="display:none">← Вернуться в бой</button>
+    </div>
+    <div class="settings-grid">
+      <div class="settings-block">
+        <h3>Управление</h3>
+        <label class="set-row"><span>Чувствительность мыши</span>
+          <input type="range" id="setSens" min="0.2" max="3" step="0.05"><b id="valSens">1.00</b></label>
+        <label class="set-row"><span>Поле зрения (FOV)</span>
+          <input type="range" id="setFov" min="60" max="110" step="1"><b id="valFov">75</b></label>
+        <label class="set-row check"><span>Инверсия вертикали</span>
+          <input type="checkbox" id="setInvertY"></label>
+        <label class="set-row"><span>Никнейм</span>
+          <input type="text" id="setName" maxlength="18" class="text-input"></label>
+      </div>
+
+      <div class="settings-block">
+        <h3>Графика</h3>
+        <label class="set-row"><span>Качество</span>
+          <select id="setQuality" class="text-input">
+            <option value="0">Низкое (быстро)</option>
+            <option value="1">Среднее</option>
+            <option value="2">Высокое</option>
+          </select></label>
+        <label class="set-row check"><span>Показывать FPS</span>
+          <input type="checkbox" id="setShowFps"></label>
+        <label class="set-row check"><span>Покачивание оружия</span>
+          <input type="checkbox" id="setBob"></label>
+      </div>
+
+      <div class="settings-block">
+        <h3>Прицел</h3>
+        <label class="set-row"><span>Размер</span>
+          <input type="range" id="setCrosshairSize" min="3" max="20" step="1"><b id="valCrosshairSize">8</b></label>
+        <label class="set-row"><span>Цвет</span>
+          <input type="color" id="setCrosshairColor" class="color-input"></label>
+      </div>
+
+      <div class="settings-block">
+        <h3>Звук</h3>
+        <label class="set-row"><span>Общая громкость</span>
+          <input type="range" id="setVolume" min="0" max="1" step="0.05"><b id="valVolume">60%</b></label>
+        <label class="set-row"><span>Эффекты</span>
+          <input type="range" id="setSfx" min="0" max="1" step="0.05"><b id="valSfx">100%</b></label>
+        <label class="set-row"><span>Музыка в меню</span>
+          <input type="range" id="setMusic" min="0" max="1" step="0.05"><b id="valMusic">35%</b></label>
+      </div>
+
+      <div class="settings-block danger">
+        <h3>Профиль</h3>
+        <p class="hint">Прогресс хранится локально в браузере (localStorage).</p>
+        <button class="btn btn-danger" id="btnResetProfile">Сбросить профиль</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= СТАТИСТИКА ================= -->
+<section id="statsScreen" class="screen">
+  <div class="page">
+    <div class="page-head"><h2>Статистика</h2></div>
+    <div class="stats-grid" id="statsGrid"></div>
+  </div>
+</section>
+
+<!-- ================= РЕЗУЛЬТАТЫ ================= -->
+<section id="resultsScreen" class="screen">
+  <div class="page narrow">
+    <h2 class="res-title lose" id="resTitle">МАТЧ ОКОНЧЕН</h2>
+    <div class="stats-grid" id="resGrid"></div>
+    <div class="res-actions">
+      <button class="btn btn-accent" id="btnPlayAgain">Играть снова</button>
+      <button class="btn" data-goto="cases">Открыть кейс</button>
+      <button class="btn" data-goto="menu">В меню</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ИГРА ================= -->
+<section id="gameScreen" class="screen">
+  <canvas id="game"></canvas>
+  <canvas id="overlay"></canvas>
+
+  <div id="fpsCounter" class="fps"></div>
+
+  <div class="hud">
+    <div class="hud-zone" id="hudZone"></div>
+
+    <div class="hud-bottom-left">
+      <div class="hud-bar-wrap">
+        <div class="hud-label">❤ ЗДОРОВЬЕ</div>
+        <div class="hud-bar"><i id="hudHpBar" class="hp"></i></div>
+        <div class="hud-num" id="hudHp">100</div>
+      </div>
+      <div class="hud-bar-wrap">
+        <div class="hud-label">🛡 БРОНЯ</div>
+        <div class="hud-bar"><i id="hudArmorBar" class="ar"></i></div>
+        <div class="hud-num" id="hudArmor">100</div>
+      </div>
+      <div class="hud-money" id="hudMoney">$0</div>
+    </div>
+
+    <div class="hud-bottom-right">
+      <div class="hud-weapon">
+        <div class="hud-weapon-name" id="hudWeapon">AK-47</div>
+        <div class="hud-weapon-skin" id="hudSkin"></div>
+      </div>
+      <div class="hud-ammo" id="hudAmmo"><span class="ammo-main">30</span><span class="ammo-res">/ 90</span></div>
+    </div>
+
+    <div class="hud-top-right">
+      <div class="hud-chip">Волна <b id="hudWave">1</b></div>
+      <div class="hud-chip">Убито <b id="hudKills">0</b></div>
+      <div class="hud-chip danger">Врагов <b id="hudEnemies">0</b></div>
+    </div>
+
+    <div class="killfeed" id="killfeed"></div>
+  </div>
+
+  <div class="scoreboard" id="scoreboard">
+    <h3>de_mirage · Волны</h3>
+    <div id="sbRows"></div>
+  </div>
+
+  <div class="pause-menu" id="pauseMenu">
+    <div class="pause-card">
+      <h2>ПАУЗА</h2>
+      <button class="btn btn-accent" id="btnResume">Продолжить</button>
+      <button class="btn" id="btnPauseSettings">Настройки</button>
+      <button class="btn btn-danger" id="btnQuitMatch">Выйти в меню</button>
+      <p class="hint">Нажмите Esc или кликните по экрану, чтобы вернуться в бой.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= МОДАЛКА КЕЙСА ================= -->
+<div class="modal" id="caseModal">
+  <div class="modal-card case-modal-card">
+    <button class="modal-close" id="caseModalClose">✕</button>
+    <h2 id="caseModalTitle">Кейс</h2>
+    <div class="roulette" id="rouletteViewport">
+      <div class="roul-marker"></div>
+      <div class="roulette-track" id="rouletteTrack"></div>
+      <div class="roul-fade left"></div>
+      <div class="roul-fade right"></div>
+    </div>
+    <div class="case-result" id="caseResult"></div>
+  </div>
+</div>
+
+<!-- ================= ПОДТВЕРЖДЕНИЕ ================= -->
+<div class="modal" id="confirmModal">
+  <div class="modal-card confirm-card">
+    <h2 id="confirmTitle">Подтвердите</h2>
+    <p id="confirmText"></p>
+    <div class="confirm-actions">
+      <button class="btn btn-danger" id="confirmYes">Да</button>
+      <button class="btn" id="confirmNo">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="js/utils.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/textures.js"></script>
+<script src="js/map.js"></script>
+<script src="js/skins.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/weapons.js"></script>
+<script src="js/entities.js"></script>
+<script src="js/renderer.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
